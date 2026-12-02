@@ -127,8 +127,8 @@
   addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
 
   // run fn every ms while el is on screen (and not hovered when hoverPause is set)
-  const whileVisible = (el, ms, fn, hoverPause) => { let vis = false, hov = false, t = null; const go = () => { clearInterval(t); if (vis && !RM) t = setInterval(() => { if (!(hoverPause && hov)) fn(); }, ms); };
-    if (hoverPause) { el.addEventListener("mouseenter", () => { hov = true; el.classList.add("paused"); }); el.addEventListener("mouseleave", () => { hov = false; el.classList.remove("paused"); }); }
+  const whileVisible = (el, ms, fn, hoverPause, hoverEl) => { const hz = hoverEl || el; let vis = false, hov = false, t = null; const go = () => { clearInterval(t); if (vis && !RM) t = setInterval(() => { if (!(hoverPause && hov)) fn(); }, ms); };
+    if (hoverPause) { hz.addEventListener("mouseenter", () => { hov = true; el.classList.add("paused"); hz.classList.add("paused"); }); hz.addEventListener("mouseleave", () => { hov = false; el.classList.remove("paused"); hz.classList.remove("paused"); }); }
     if ("IntersectionObserver" in window) new IntersectionObserver((es) => { vis = es[0].isIntersecting; go(); }, { threshold: 0.15 }).observe(el);
     return { stop: () => { clearInterval(t); vis = false; }, restart: go }; };
   const restartAnim = (n, cls) => { n.classList.remove(cls); void n.offsetWidth; n.classList.add(cls); };
@@ -147,7 +147,7 @@
     const show = (i) => { cur = (i + EX.length) % EX.length; const e = EX[cur]; $("cTag").textContent = "Example " + (cur + 1) + " of " + EX.length + " · " + e.tag;
       body.innerHTML = `<div class="tbox blue"><small>${e.a[0]}</small><q>${e.a[1]}</q></div><div class="tbox red"><small>${e.b[0]}</small><q>${e.b[1]}</q></div>` + e.s.map((x) => `<div class="tscore"><small>${x[0]}</small><b>${x[1]}</b><em>${x[2]}</em></div>`).join("");
       restartAnim(body, "sw"); [...dots.children].forEach((d, k) => { d.classList.remove("on"); if (k === cur && !RM) { void d.offsetWidth; d.style.setProperty("--dur", DUR + "ms"); } d.classList.toggle("on", k === cur); }); };
-    const loop = whileVisible($("carousel"), DUR, () => show(cur + 1), true);
+    const loop = whileVisible($("carousel"), DUR, () => show(cur + 1), true, $("carousel").parentElement);
     const manual = (i) => { show(i); loop.restart(); };
     $("cPrev").addEventListener("click", () => manual(cur - 1)); $("cNext").addEventListener("click", () => manual(cur + 1));
     [...dots.children].forEach((d, k) => d.addEventListener("click", () => manual(k)));
@@ -159,13 +159,13 @@
     whileVisible($("ta").closest(".prin"), 2400, () => { k = (k + 1) % seq.length; const q = seq[k];
       document.querySelectorAll(".qcell").forEach((c) => { c.textContent = q; flash(c); }); $("ta").textContent = "$" + q * 10; $("tb").textContent = "$20"; $("tb").className = q === 2 ? "" : "bad";
       $("qnote").textContent = q === 2 ? "Both spreadsheets show $20 at quantity 2." : "Quantity " + q + ": Agent A updates to $" + q * 10 + ". Agent B still shows $20. The simulated user gives both the same feedback.";
-      [$("ta"), $("tb")].forEach(flash); document.querySelectorAll(".say").forEach(flash); });
+      [$("ta"), $("tb")].forEach(flash); document.querySelectorAll(".say").forEach(flash); }, true);
   })();
 
   // ---------- ranking correlation: simulated scores inflate ----------
   (function () { const R = [60, 40, 20], L = [80, 75, 70], B = [["la", "lav"], ["lb2", "lbv"], ["lc", "lcv"]]; let up = true;
     const set = (v) => B.forEach((b, i) => { $(b[0]).style.width = v[i] + "%"; $(b[1]).textContent = v[i]; });
-    whileVisible($("la").closest(".prin"), 2600, () => { up = !up; set(up ? L : R); });
+    whileVisible($("la").closest(".prin"), 2600, () => { up = !up; set(up ? L : R); }, true);
   })();
 
   // ---------- pipeline: looping walkthrough with one real example ----------
@@ -186,7 +186,7 @@
     document.querySelector("#sensDemo .pairs").innerHTML = C.map((c, i) => `<div class="pr" style="--i:${i};--c:${c}%;--p:${PP[i]}%;--dl:${(0.5 + i * 0.16).toFixed(2)}s"><u></u><s class="c"></s><s class="p"></s></div>`).join("");
     const ax = document.querySelector("#filtDemo .axis"); ax.style.setProperty("--thr", THR + "%");
     ax.innerHTML = [["c", C], ["p", PP]].map(([k, a]) => a.map((v, i) => `<s class="${k}${i % 2 ? " j" : ""}${v < THR ? " out" : ""}" style="left:${v}%;--d:${(0.5 + 3 * v / THR).toFixed(2)}s"></s>`).join("")).join("") + '<div class="keep"></div>';
-    ["sensDemo", "filtDemo"].forEach((id) => { const n = $(id); n.classList.add("run"); whileVisible(n, 7500, () => restartAnim(n, "run")); n.addEventListener("revealed", () => restartAnim(n, "run")); });
+    ["sensDemo", "filtDemo"].forEach((id) => { const n = $(id); n.classList.add("run"); whileVisible(n, 7500, () => restartAnim(n, "run"), true); n.addEventListener("revealed", () => restartAnim(n, "run")); });
   })();
 
   // ---------- explorer auto-play ----------
