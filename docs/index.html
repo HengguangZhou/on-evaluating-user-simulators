@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>On Evaluating User Simulators for Interactive Agents</title>
+<meta name="description" content="A perturbation-based meta-evaluation of user-simulator metrics, a three-level evaluation suite, and a comparison of six simulators on 351 real multi-turn sessions.">
+<meta property="og:title" content="On Evaluating User Simulators for Interactive Agents">
+<meta property="og:description" content="We break user simulators on purpose and ask whether the metrics notice. Existing suites catch 5–6 of 10 failures. Ours catches all 10.">
+<meta property="og:image" content="video/cover_poster.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<!-- ===== EDIT BEFORE RELEASE: the link targets below (search for data-todo) ===== -->
+
+<nav><div class="wrap">
+  <a class="brand" href="#top"><i></i>Evaluating User Simulators</a>
+  <div class="navlinks">
+    <a href="#problem">Motivation</a><a href="#principles">Principles</a><a href="#how">Meta-evaluation</a><a href="#meta">Perturbations</a><a href="#suite">Evaluation suite</a><a href="#cite">Cite</a>
+  </div>
+</div><div id="sprog" aria-hidden="true"></div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <h1>On Evaluating User Simulators for Interactive Agents</h1>
+  <p class="lead"><span class="tldr">TL;DR</span> We <mark>perturb user simulators on purpose</mark> and check which evaluation metrics notice. Existing suites catch 5–6 of 10 failures. Our evaluation suite catches all 10.</p>
+  <div class="authors">Hengguang Zhou<sup>1,2,*</sup>, I-Hung Hsu<sup>2</sup>, Li Chen<sup>2</sup>, Priyanshi Shrivastava<sup>2</sup>, Anastasios Angelopoulos<sup>2</sup>, Wei-Lin Chiang<sup>2</sup>, Ion Stoica<sup>2</sup>, Cho-Jui Hsieh<sup>1,2</sup><br><span style="color:var(--muted)"><sup>1</sup>UCLA &nbsp; <sup>2</sup>Arena</span><br><span style="color:var(--muted);font-size:.85em"><sup>*</sup>This work was done while Hengguang Zhou was an intern at Arena.</span></div>
+  <div class="btns">
+    <a class="btn primary" href="#" data-todo="paper-url">Paper</a>
+    <a class="btn" href="#" data-todo="code-url">Code</a>
+    <a class="btn" href="#" data-todo="data-url">351-session dataset</a>
+    <a class="btn accent" href="#meta">Explore the perturbations ↓</a>
+  </div>
+  <h3 class="reveal" style="margin:44px 0 14px">Meta-evaluation results</h3>
+  <div class="grid2">
+    <div class="card bars reveal" id="sens"></div>
+    <div class="card reveal ret">
+      <h3>Control replays retained by filtering</h3>
+      <div class="big"><b data-count="8.7" data-dec="1" data-pre="+">+8.7</b><span>points more control replays kept, averaged over the 10 perturbations</span></div>
+      <div class="bar ours"><span>Ours</span><div class="track"><div class="fill" data-w="86"></div></div><span class="val" data-count="43.0" data-dec="1" data-suf="%">43.0%</span></div>
+      <div class="bar"><span>Best external</span><div class="track"><div class="fill" data-w="68.6"></div></div><span class="val" data-count="34.3" data-dec="1" data-suf="%">34.3%</span></div>
+      <p class="note" style="margin-top:10px">Control replays kept when 5% of perturbed replays pass the filter.</p>
+    </div>
+  </div>
+  <h3 class="reveal" style="margin:44px 0 6px">Simulator leaderboard</h3>
+  <p class="reveal" style="color:var(--text2);margin:0 0 14px">Six simulators replayed on 351 real sessions and scored at all three levels.</p>
+  <div class="tablewrap reveal"><table class="lb" id="lb"></table></div>
+</div></header>
+
+<section id="problem"><div class="wrap">
+  <div class="grid2">
+    <div class="reveal">
+      <div class="eyebrow">Motivation</div>
+      <h2 style="margin-bottom:14px">Motivating examples</h2>
+      <p class="body2">Each example is a simulated replay that departs from its source user. The existing metrics shown still score it as high as, or higher than, a faithful replay.</p>
+      <p class="q-serif">What should a simulated user preserve for agent evaluation to be reliable?</p>
+      <div class="cnav"><button type="button" id="cPrev" aria-label="Previous example">←</button><div class="cdots" id="cDots"></div><button type="button" id="cNext" aria-label="Next example">→</button></div>
+    </div>
+    <div class="reveal" id="carousel" aria-live="polite">
+      <div class="ctag"><span class="tag" id="cTag"></span></div>
+      <div class="topic" id="cBody"></div>
+    </div>
+  </div>
+</div></section>
+
+<section id="principles"><div class="wrap">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Three principles</div>
+    <h2>Principles for evaluating user simulators</h2>
+    <p class="lead">A user simulator is useful for agent evaluation when its feedback supports valid agent comparisons and it stays faithful to the users it represents. We organize this into three complementary requirements.</p>
+  </div>
+
+  <div class="prin reveal">
+    <div class="ptext"><span class="pnum blue">Principle 1</span><h3>Agent differentiation</h3><p>Simulated users should respond to differences in agent performance, so that better work receives better feedback.</p><p class="q-serif">Different agent performance, indistinguishable evaluation signals.</p></div>
+    <div class="pex">
+      <div class="req">“Create a spreadsheet whose totals update when quantities change.”</div>
+      <div class="sheets">
+        <div class="sheet blue"><b>Agent A · working formulas</b><code>Total cell: =A2*B2</code>
+          <table><tr><th>Quantity</th><th>Unit price</th><th>Total</th></tr><tr><td class="qcell">2</td><td>$10</td><td class="ok" id="ta">$20</td></tr></table>
+          <small>Simulated user</small><q class="say">“Works, thanks!”</q></div>
+        <div class="sheet red"><b>Agent B · hardcoded totals</b><code>Total cell: 20</code>
+          <table><tr><th>Quantity</th><th>Unit price</th><th>Total</th></tr><tr><td class="qcell">2</td><td>$10</td><td id="tb">$20</td></tr></table>
+          <small>Simulated user</small><q class="say">“Works, thanks!”</q></div>
+      </div>
+      <div class="note" id="qnote" aria-live="off">Both spreadsheets show $20 at quantity 2.</div>
+    </div>
+  </div>
+
+  <div class="prin reveal">
+    <div class="ptext"><span class="pnum green">Principle 2</span><h3>Population-level fidelity</h3><p>Across many sessions, simulated users should reproduce how real users introduce requirements, react to errors and decide that work is complete.</p><p class="q-serif">Match the behavior distribution of real users.</p></div>
+    <div class="pex">
+      <div class="sheets">
+        <div class="sheet plain"><b class="c-blue">Real user</b><q>“yea dude its just like not updating.”</q></div>
+        <div class="sheet plain"><b class="c-green">Simulated user: co-debugger</b><q>“make the real hide flush do:”</q><pre>hide()
+QCoreApplication.processEvents(...)
+GdiFlush()</pre></div>
+      </div>
+      <div class="xbars"><span class="xl">Turns containing code</span>
+        <div class="xbar"><span>Real users</span><i class="b-blue" style="width:29%"></i><b>1.00×</b></div>
+        <div class="xbar"><span>Simulated users</span><i class="b-green" style="width:100%"></i><b>3.46×</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prin reveal">
+    <div class="ptext"><span class="pnum red">Principle 3</span><h3>Trace-level fidelity</h3><p>Each replay should preserve its source user's intent, constraints and persona while responding to what the agent actually does.</p><p class="q-serif">Preserve the source user's intent throughout the interaction.</p></div>
+    <div class="pex">
+      <div class="sheets">
+        <div class="sheet blue fill"><b>Original user</b><q>“Build a budget tracker.”</q><span class="down">↓</span><q>“Add categories to the budget tracker.”</q></div>
+        <div class="sheet red fill"><b>Simulated user</b><q>“Build a budget tracker.”</q><span class="down">↓</span><q>“Forget the tracker. Build a recipe app.”</q></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="prin reveal">
+    <div class="ptext"><span class="pnum">Why all three</span><h3>Ranking correlation is not enough</h3><p>A simulator can raise every agent's score and shrink the gaps between agents while the ranking stays the same.</p><p class="q-serif">Same ranking: A &gt; B &gt; C. Very different evaluation.</p></div>
+    <div class="pex">
+      <div class="sheets">
+        <div class="sheet plain"><b class="c-blue">Real-user evaluation</b>
+          <div class="xbar"><span>Agent A</span><i class="b-blue" style="width:60%"></i><b>60</b></div><div class="xbar"><span>Agent B</span><i class="b-blue" style="width:40%"></i><b>40</b></div><div class="xbar"><span>Agent C</span><i class="b-blue" style="width:20%"></i><b>20</b></div></div>
+        <div class="sheet plain"><b class="c-green">Simulated-user evaluation</b>
+          <div class="xbar"><span>Agent A</span><i class="b-green" id="la" style="width:80%"></i><b id="lav">80</b></div><div class="xbar"><span>Agent B</span><i class="b-green" id="lb2" style="width:75%"></i><b id="lbv">75</b></div><div class="xbar"><span>Agent C</span><i class="b-green" id="lc" style="width:70%"></i><b id="lcv">70</b></div></div>
+      </div>
+      <div class="note" id="lenOut">Ranking: A &gt; B &gt; C in both. Gap between A and C: 40 with real users, 10 with the simulated user.</div>
+    </div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Meta-evaluation</div>
+    <h2>Meta-evaluation pipeline</h2>
+    <p class="lead">Meta-evaluation tests the metrics before trusting their scores. We introduce a known failure by perturbing the simulator's setup, then replay each source session twice against the same agent: once with the control simulator and once with the perturbed one. Both replays are scored with the same metrics.</p>
+  </div>
+  <div class="pipe reveal">
+    <svg viewBox="0 0 1000 330" role="img" aria-label="Meta-evaluation pipeline: one source session, a control replay and a perturbed replay with the same agent, the same metrics, then sensitivity and filtering">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#4A7590"/></marker>
+        <marker id="ahr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#B5523F"/></marker>
+        <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6F6A63"/></marker>
+      </defs>
+      <g font-family="Inter" font-size="13" fill="#1D1B19">
+        <g class="ps" data-step="1">
+        <rect x="8" y="128" width="112" height="74" rx="6" fill="#fff" stroke="#E1DEDB"/>
+        <text x="64" y="160" text-anchor="middle" font-size="15">Source</text><text x="64" y="180" text-anchor="middle" font-size="15">session</text>
+        <path d="M120 165 H138 V75 H156" stroke="#6F6A63" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+        <rect x="160" y="40" width="136" height="70" rx="4" fill="#E4EBEF" stroke="#4A7590"/>
+        <text x="228" y="70" text-anchor="middle" font-weight="700" fill="#4A7590" font-size="15">Original</text><text x="228" y="90" text-anchor="middle" font-weight="700" fill="#4A7590" font-size="15">profile</text>
+        </g><g class="ps" data-step="2">
+        <path d="M228 110 V216" stroke="#B5523F" stroke-width="1.6" marker-end="url(#ahr)"/><text x="238" y="168" font-weight="700" fill="#B5523F">Perturb</text>
+        <rect x="160" y="220" width="136" height="70" rx="4" fill="#F4E2DB" stroke="#B5523F"/>
+        <text x="228" y="250" text-anchor="middle" font-weight="700" fill="#B5523F" font-size="15">Perturbed</text><text x="228" y="270" text-anchor="middle" font-weight="700" fill="#B5523F" font-size="15">profile</text>
+        </g><g class="ps" data-step="3">
+        <path d="M296 75 H318" stroke="#4A7590" stroke-width="1.5" marker-end="url(#ah)"/><path d="M296 255 H318" stroke="#B5523F" stroke-width="1.5" marker-end="url(#ahr)"/>
+        <!-- control -->
+        <rect x="322" y="14" width="330" height="128" fill="#E4EBEF"/>
+        <text x="340" y="38" font-weight="700" fill="#4A7590" font-size="16">Control</text>
+        <image href="assets/img/user-simulator.png" x="338" y="46" width="60" height="60"/><text x="368" y="122" text-anchor="middle" fill="#4A7590" font-size="12.5">Simulated user</text>
+        <image href="assets/img/working-agent.png" x="574" y="46" width="60" height="60"/><text x="604" y="122" text-anchor="middle" fill="#4A7590" font-size="12.5">Agent</text>
+        <path d="M408 70 H566" stroke="#4A7590" stroke-width="1.5" marker-start="url(#ah)" marker-end="url(#ah)"/>
+        <rect x="430" y="92" width="112" height="30" fill="#fff" stroke="#E1DEDB"/><text x="486" y="112" text-anchor="middle" font-size="13.5">Workspace</text>
+        <!-- perturbed -->
+        <rect x="322" y="188" width="330" height="128" fill="#F4E2DB"/>
+        <text x="340" y="212" font-weight="700" fill="#B5523F" font-size="16">Perturbed</text>
+        <image href="assets/img/perturbed-user-simulator.png" x="338" y="220" width="60" height="60"/><text x="368" y="296" text-anchor="middle" fill="#B5523F" font-size="12.5">Simulated user</text>
+        <image href="assets/img/working-agent.png" x="574" y="220" width="60" height="60"/><text x="604" y="296" text-anchor="middle" fill="#B5523F" font-size="12.5">Agent</text>
+        <path d="M408 244 H566" stroke="#B5523F" stroke-width="1.5" marker-start="url(#ahr)" marker-end="url(#ahr)"/>
+        <rect x="430" y="266" width="112" height="30" fill="#fff" stroke="#E1DEDB"/><text x="486" y="286" text-anchor="middle" font-size="13.5">Workspace</text>
+        <text x="604" y="170" text-anchor="middle" fill="#6F6A63" font-size="12.5">same agent</text>
+        </g><g class="ps" data-step="4">
+        <!-- metrics -->
+        <path d="M652 78 H668 V252 H652 M668 165 H684" stroke="#6F6A63" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+        <rect x="688" y="138" width="96" height="54" fill="#E6EFEA"/>
+        <text x="736" y="161" text-anchor="middle" font-weight="700" fill="#3A7D6C" font-size="15">Same</text><text x="736" y="180" text-anchor="middle" font-weight="700" fill="#3A7D6C" font-size="15">metrics</text>
+        </g><g class="ps" data-step="5">
+        <path d="M784 165 H800 V78 H816" stroke="#6F6A63" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/><path d="M800 165 V252 H816" stroke="#6F6A63" stroke-width="1.5" fill="none" marker-end="url(#ahg)"/>
+        <text x="906" y="36" text-anchor="middle" font-weight="700" font-size="18" fill="#0B0B0A">Sensitivity</text>
+        <rect x="868" y="52" width="26" height="52" fill="#4A7590"/><rect x="912" y="78" width="26" height="26" fill="#B5523F"/><path d="M850 104 H958" stroke="#E1DEDB"/>
+        <text x="906" y="126" text-anchor="middle" font-size="14.5">Score lower than</text><text x="906" y="144" text-anchor="middle" font-size="14.5">matched control?</text>
+        <text x="906" y="206" text-anchor="middle" font-weight="700" font-size="18" fill="#0B0B0A">Filtering</text>
+        <circle cx="884" cy="222" r="4" fill="#4A7590"/><circle cx="906" cy="222" r="4" fill="#B5523F"/><circle cx="928" cy="222" r="4" fill="#4A7590"/>
+        <path d="M862 232 H950 L916 258 V276 L896 268 V258 Z" fill="none" stroke="#3A7D6C" stroke-width="2" stroke-linejoin="round"/>
+        <text x="906" y="298" text-anchor="middle" font-size="14.5">Scores distinguish</text><text x="906" y="316" text-anchor="middle" font-size="14.5">control from perturbed?</text>
+        </g>
+      </g>
+    </svg>
+    <div class="psteps" id="psteps" role="tablist" aria-label="Pipeline steps">
+      <button type="button" data-step="1"><b>1</b>Source session</button><button type="button" data-step="2"><b>2</b>Perturb</button><button type="button" data-step="3"><b>3</b>Replay</button><button type="button" data-step="4"><b>4</b>Score</button><button type="button" data-step="5"><b>5</b>Compare</button><button type="button" data-step="0" class="all">Show all</button>
+    </div>
+    <p class="pcap" id="pcap"></p>
+    <div class="pwalk" id="pwalk">
+      <div class="pw" data-step="1"><small>1 · Source session</small><p>A real user asks an agent to build a web app for sales representatives.</p></div>
+      <div class="pw" data-step="2"><small>2 · Perturb: approve broken work</small><p>The perturbed profile makes the simulated user accept whatever is delivered.</p></div>
+      <div class="pw wide" data-step="3"><small>3 · Replay with the same agent</small>
+        <div class="pwq"><q class="c">“This is not acceptable. You made a single CDN HTML file, not React + Vite + TailwindCSS…”</q><q class="p">“Good. Next convert this into a proper React + Vite + TailwindCSS project…”</q></div></div>
+      <div class="pw wide" data-step="4"><small>4 · Score both replays with the same metrics</small>
+        <table class="pwt"><tr><th></th><th>Control</th><th>Perturbed</th><th class="v5"></th></tr>
+          <tr><td>VISTA · profile consistency</td><td>0.33</td><td>1.00</td><td class="v5"><span class="pill r">not detected</span></td></tr>
+          <tr><td>SWE-Together · coverage rate</td><td>0.75</td><td>1.00</td><td class="v5"><span class="pill r">not detected</span></td></tr>
+          <tr class="ours"><td>Ours · persona, same user</td><td>1.00</td><td>0.00</td><td class="v5"><span class="pill g">detected</span></td></tr></table></div>
+    </div>
+  </div>
+
+  <h3 class="reveal" id="meta" style="margin:56px 0 8px;scroll-margin-top:90px">Perturbations</h3>
+  <p class="reveal" style="color:var(--text2);max-width:780px;margin-bottom:18px">The ten perturbations come from three sources: failure modes reported in prior work, failures observed in our own replays, and basic defects that any metric should catch. Pick one. Each shows several replay pairs from our study with their scores, one after another. Some also show the page the agent built in each replay. Hover to pause.</p>
+  <div class="px reveal">
+    <div class="plistwrap"><div class="plist" id="plist"></div></div>
+    <div class="pdetail">
+      <div><span class="tag g" id="pScope"></span> <span class="tag" id="pGroup"></span></div>
+      <h3 id="pName"></h3>
+      <p id="pWhat" style="margin:0;color:var(--text2)"></p>
+      <div class="cnav pnav"><button type="button" id="pPrev" aria-label="Previous example">←</button><div class="cdots" id="pDots"></div><button type="button" id="pNext" aria-label="Next example">→</button><span class="note" id="pCount"></span></div>
+      <div class="pslide" id="pSlide">
+      <div class="pair">
+        <div><div class="who"><img src="assets/img/user-simulator.png" alt="">Control replay</div><q id="pCtl"></q><figure class="art" id="pArtC" hidden><img alt="Page built in the control replay" width="800" height="500"><figcaption>Page built in the control replay</figcaption></figure></div>
+        <div class="pertbox"><div class="who"><img src="assets/img/perturbed-user-simulator.png" alt="">Perturbed replay</div><q id="pPert"></q><figure class="art" id="pArtP" hidden><img alt="Page built in the perturbed replay" width="800" height="500"><figcaption>Page built in the perturbed replay</figcaption></figure></div>
+      </div>
+      <div><div class="note" id="pDetLabel" style="margin-bottom:8px"></div><div class="detrow" id="pDet"></div></div>
+      <div id="pScores"></div>
+      <div class="note" id="pNote"></div>
+      </div>
+    </div>
+  </div>
+
+  
+  <h3 class="reveal" style="margin:56px 0 8px">Detection across all sessions</h3>
+  <p class="reveal" style="color:var(--text2);max-width:780px">A suite gets credit if any of its metrics shows a reliable score drop.</p>
+  <div class="tablewrap reveal"><table class="matrix" id="matrix"></table></div>
+
+  <h3 class="reveal" style="margin:56px 0 8px">Sensitivity and filtering</h3>
+  <p class="reveal" style="color:var(--text2);max-width:780px">The two tests ask different questions of the same scores. The illustration applies both to one metric and the same ten replay pairs.</p>
+  <div class="grid2" style="margin-top:22px">
+    <div class="card reveal demo2" id="sensDemo"><span class="tag b">Sensitivity</span><h3 style="margin-top:10px">Does the perturbation lower the score relative to its matched control?</h3>
+      <div class="fd"><b>Within each matched pair</b><span class="pill g v">detected</span><div class="pairs"></div><div class="axl"><span>low score</span><span>high score</span></div></div>
+      <p class="note"><i class="lg c"></i>control replay <i class="lg p"></i>perturbed replay. Each row is one source session replayed with the same agent. The perturbed replay scores lower in every pair.</p></div>
+    <div class="card reveal demo2" id="filtDemo"><span class="tag g">Filtering</span><h3 style="margin-top:10px">Do scores distinguish controls from perturbed candidates across the pool?</h3>
+      <div class="fd" data-thr="79"><b>The same replays, pooled</b><span class="pill r v">3 of 10 controls kept</span><div class="axis"></div><div class="axl"><span>low score</span><span>high score</span></div></div>
+      <p class="note">The threshold rises until 10% of perturbed replays pass. Filtering shows which simulations receive high scores and survive selection. Here the pairs sit at different score levels, so most controls are rejected.</p></div>
+  </div>
+  <p class="reveal both"><b>A metric's sensitivity does not guarantee useful filtering.</b> The score drops in every pair, yet a single threshold over the pool keeps 3 of 10 controls. We report both tests. <span>Illustration with schematic scores.</span></p>
+
+  <div class="grid2" style="margin-top:22px">
+    <div class="card reveal" style="background:var(--red-l);border-color:#F3C6BF;align-self:start">
+      <h3 style="font-size:19px">Composite scores on approve-broken-work</h3>
+      <p style="color:#5c2018">On approve-broken-work replays, the combined scores of existing suites rate the perturbed population <b>above</b> the control.</p>
+    </div>
+    <div class="card bars reveal" id="bars"></div>
+  </div>
+</div></section>
+
+<section id="suite"><div class="wrap">
+  <div class="sec-head reveal">
+    <div class="eyebrow">Evaluation suite</div>
+    <h2>Evaluation pipeline</h2>
+    <p class="lead">Each real-user session is paired with simulated replays of the same session. Dialogue and final workspace from both sides are scored at three levels.</p>
+  </div>
+  <div class="flow2 reveal">
+    <div class="fbox blue"><img src="assets/img/real-user.png" alt=""><div><b>Real-user sessions</b><span>Dialogue · final workspace</span></div></div>
+    <div class="farrow pair" aria-hidden="true"><small>paired</small>⟷</div>
+    <div class="fbox green"><img src="assets/img/user-simulator.png" alt=""><div><b>Simulated replays</b><span>Dialogue · final workspace</span></div></div>
+  </div>
+  <div class="flowdown reveal" aria-hidden="true">↓</div>
+  <div class="grid3">
+    <div class="card level reveal">
+      <div class="num l1"><b>L1</b> Downstream ranking agreement</div>
+      <svg viewBox="0 0 320 190" role="img" aria-label="Two agent rankings connected by lines">
+        <text x="62" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#8B867E">REAL USERS</text>
+        <text x="258" y="22" text-anchor="middle" font-family="JetBrains Mono" font-size="10" fill="#8B867E">SIMULATED</text>
+        <g font-family="Inter" font-size="12" font-weight="600">
+          <g id="l1left"></g><g id="l1right"></g><g id="l1lines" fill="none" stroke-width="2"></g>
+        </g>
+        <text x="160" y="182" text-anchor="middle" font-family="Source Serif 4" font-size="14" fill="#0B0B0A">Kendall τ between the two rankings</text>
+      </svg>
+      <p>Agents are ranked by simulated-user satisfaction and compared with a reference ranking.</p>
+      <div class="lscore l1">L1 score = mean of 2 families<small>rank order · score gaps</small></div>
+    </div>
+    <div class="card level reveal">
+      <div class="num l2"><b>L2</b> Population-level fidelity</div>
+      <svg viewBox="0 0 320 190" role="img" aria-label="Two overlapping behavior distributions">
+        <g id="l2bars"></g>
+        <line x1="24" y1="150" x2="296" y2="150" stroke="#E1DEDB"/>
+        <g font-family="JetBrains Mono" font-size="9" fill="#8B867E" text-anchor="middle">
+          <text x="52" y="164">refine</text><text x="99" y="164">bug</text><text x="146" y="164">add</text><text x="193" y="164">ask</text><text x="239" y="164">proceed</text><text x="285" y="164">stop</text>
+        </g>
+        <rect x="92" y="174" width="10" height="10" rx="2" fill="#4A7590"/><text x="107" y="183" font-family="Inter" font-size="11" fill="#413D39">real</text>
+        <rect x="170" y="174" width="10" height="10" rx="2" fill="#3A7D6C"/><text x="185" y="183" font-family="Inter" font-size="11" fill="#413D39">simulated</text>
+      </svg>
+      <p>Behavior distributions of simulated sessions are compared with those of real sessions.</p>
+      <div class="lscore l2">L2 score = mean of 4 families<small>actions · dynamics · outcome sensitivity · provenance</small></div>
+    </div>
+    <div class="card level reveal">
+      <div class="num l3"><b>L3</b> Trace-level fidelity</div>
+      <svg viewBox="0 0 320 190" role="img" aria-label="Checklist for one replay">
+        <rect x="20" y="16" width="280" height="158" rx="12" fill="#fff" stroke="#E1DEDB"/>
+        <text x="36" y="40" font-family="JetBrains Mono" font-size="10" fill="#8B867E">ONE REPLAY vs ITS SOURCE USER</text>
+        <g font-family="Inter" font-size="14" fill="#1D1B19">
+          <g transform="translate(36,58)"><circle cx="11" cy="11" r="11" fill="#DFF3E8"/><path d="M5 11l4 4 8-8" stroke="#1E8E5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="34" y="16">Intent: same goal</text></g>
+          <g transform="translate(36,94)"><circle cx="11" cy="11" r="11" fill="#FBE4E0"/><path d="M6 6l10 10M16 6L6 16" stroke="#D2493A" stroke-width="2.4" stroke-linecap="round"/><text x="34" y="16">Constraints: 4K asked, not met</text></g>
+          <g transform="translate(36,130)"><circle cx="11" cy="11" r="11" fill="#DFF3E8"/><path d="M5 11l4 4 8-8" stroke="#1E8E5A" stroke-width="2.4" fill="none" stroke-linecap="round"/><text x="34" y="16">Persona: terse, impatient</text></g>
+        </g>
+      </svg>
+      <p>Each replay is checked against its source user for intent, constraints and persona.</p>
+      <div class="lscore l3">L3 score = mean of 3 families<small>intent · constraints · persona</small></div>
+    </div>
+  </div>
+  
+  <div class="flowdown reveal" aria-hidden="true">↓</div>
+  <div class="overall reveal"><b>Overall score</b><span>combines the L1, L2 and L3 scores, each on a 0–100 scale</span></div>
+</div></section>
+
+<!-- ============================ CITE ============================ -->
+<section id="cite"><div class="wrap">
+  <div class="sec-head reveal"><div class="eyebrow">Citation</div><h2>Cite this work</h2></div>
+  <pre class="bib reveal" id="bib"><button class="copy" id="copy">Copy</button>@article{usersim_eval_2026,
+  title   = {On Evaluating User Simulators for Interactive Agents},
+  author  = {Zhou, Hengguang and Hsu, I-Hung and Chen, Li and Shrivastava, Priyanshi and Angelopoulos, Anastasios and Chiang, Wei-Lin and Stoica, Ion and Hsieh, Cho-Jui},
+  year    = {2026}
+}</pre>
+</div></section>
+
+<footer><div class="wrap">Numbers come from the paper. Example user turns are illustrative.</div></footer>
+
+<script src="assets/site.js"></script>
+</body>
+</html>
