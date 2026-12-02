@@ -4,6 +4,8 @@ Hengguang Zhou, I-Hung Hsu, Li Chen, Priyanshi Shrivastava, Anastasios Angelopou
 
 UCLA and Arena
 
+Paper: https://arxiv.org/abs/2611.24892
+
 This repository hosts the project page for the paper. The code and the 351-session dataset will be released here.
 
 ## Project page
@@ -16,6 +18,7 @@ The page is a static site in `docs/`. Open `docs/index.html` in a browser, or se
 @article{usersim_eval_2026,
   title   = {On Evaluating User Simulators for Interactive Agents},
   author  = {Zhou, Hengguang and Hsu, I-Hung and Chen, Li and Shrivastava, Priyanshi and Angelopoulos, Anastasios and Chiang, Wei-Lin and Stoica, Ion and Hsieh, Cho-Jui},
+  journal = {arXiv preprint arXiv:2611.24892},
   year    = {2026}
 }
 ```
