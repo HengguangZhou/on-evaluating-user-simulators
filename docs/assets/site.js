@@ -175,7 +175,7 @@
     const set = (k) => { cur = k; pipe.classList.toggle("stepping", k > 0); walk.classList.toggle("stepping", k > 0); walk.classList.toggle("s5", k >= 5);
       pipe.querySelectorAll(".ps").forEach((g) => g.classList.toggle("on", +g.dataset.step <= k)); walk.querySelectorAll(".pw").forEach((g) => g.classList.toggle("on", +g.dataset.step <= k));
       btns.forEach((b) => b.classList.toggle("on", +b.dataset.step === k)); $("pcap").textContent = CAP[k]; };
-    btns.forEach((b) => b.addEventListener("click", () => { auto = false; set(+b.dataset.step); }));
+    btns.forEach((b) => b.addEventListener("click", () => { hold = 0; set(+b.dataset.step); }));
     set(0);
     whileVisible(pipe, 2600, () => { if (!auto) return; if (cur === 5 && hold < 1) { hold++; return; } hold = 0; set(cur >= 5 ? 1 : cur + 1); }, true);
   })();
