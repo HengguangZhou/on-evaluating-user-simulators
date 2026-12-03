@@ -416,3 +416,7 @@ footer{border-top:1px solid var(--border);padding:32px 0 48px;color:var(--muted)
 
 .paused .cdots button.on::after{animation-play-state:paused}
 .demo2.paused *,.demo2.paused *::before,.demo2.paused *::after{animation-play-state:paused !important}
+
+sup.ref{font-size:.62em;font-weight:500;margin-left:2px}sup.ref a{color:var(--muted);text-decoration:none}sup.ref a:hover{color:var(--green);text-decoration:underline}
+.refs{margin:0;padding-left:26px;max-width:860px;color:var(--text2);font-size:15.5px;line-height:1.55}.refs li{margin:8px 0;scroll-margin-top:90px}.refs li:target{background:var(--yellow-xl)}.refs a{color:var(--green)}
+#refs{padding-bottom:0}

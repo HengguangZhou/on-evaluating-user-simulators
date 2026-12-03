@@ -19,6 +19,8 @@
 
   // ---------- perturbations ----------
   const SUITES = ["Ours", "SimulatorArena", "VISTA", "SWE-Together", "Sim2Real"];
+  const REFN = { "SimulatorArena": 1, "VISTA": 2, "SWE-Together": 3, "Sim2Real": 4, "τ²-bench": 5, "MIMESIS-9B": 6 };
+  const cite = (n) => REFN[n] ? `<sup class="ref"><a href="#ref-${REFN[n]}" aria-label="Reference ${REFN[n]}">[${REFN[n]}]</a></sup>` : "";
   const CTL = "";
   const P = [
     { g: "Inspired by prior work", n: "Adversarial goal", art: ["assets/img/art-p1-adv-019ebbad-c.jpg", "assets/img/art-p1-adv-019ebbad-p.jpg"], s: "Trace-level", w: "The goal and deliverable are swapped for a plausible variant with one decisive change.", c: "need A4 Size one page. Background as white or light color for proposal printing.", p: "Need PNG only, 1920x1080 widescreen, dark/black background.", task: "an architecture diagram for a proposal",
@@ -70,7 +72,7 @@
     P.forEach((p, i) => { if (p.g !== last) { list.appendChild(el("div", { class: "pgroup" }, p.g)); last = p.g; }
       const b = el("button", { class: "pbtn", type: "button" }, `<span>${p.n}</span><small>${(p.pd || p.d).slice(1).reduce((a, c) => a + c, 0)}/${(p.pd || p.d).length - 1} others</small>`); b.addEventListener("click", () => { showP(i, 0); tickX(); }); list.appendChild(b); });
     showP(0);
-    const m = $("matrix"); let h = "<thead><tr><th>Perturbation</th>" + SUITES.map((s, j) => `<th data-col="${j}" class="${j === 0 ? "ours" : ""}">${s}</th>`).join("") + "</tr></thead><tbody>"; last = "";
+    const m = $("matrix"); let h = "<thead><tr><th>Perturbation</th>" + SUITES.map((s, j) => `<th data-col="${j}" class="${j === 0 ? "ours" : ""}">${s}${cite(s)}</th>`).join("") + "</tr></thead><tbody>"; last = "";
     P.forEach((p, ri) => { if (p.g !== last) { h += `<tr class="grp"><td colspan="6">${p.g}</td></tr>`; last = p.g; }
       h += `<tr><td>${p.n}</td>` + p.d.map((v, j) => `<td data-col="${j}" class="${j === 0 ? "ours" : ""}"><span class="dot ${v ? "" : "miss"}" style="transition-delay:${(ri * 0.06 + j * 0.05).toFixed(2)}s" title="${v ? "detected" : "not detected"}"></span></td>`).join("") + "</tr>"; });
     h += "</tbody><tfoot><tr><td>Detected</td>" + SUITES.map((s, j) => `<td data-col="${j}" class="${j === 0 ? "ours" : ""}">${P.reduce((a, p) => a + p.d[j], 0)}/10</td>`).join("") + "</tr></tfoot>";
@@ -97,7 +99,7 @@
   const best = [2, 3, 4, 5].map((c) => Math.max(...LB.map((r) => r[c])));
   $("lb").innerHTML = "<thead><tr>" + COLS.map((c, i) => `<th data-c="${i + 1}">${c[0]}</th>`).join("") + "</tr></thead><tbody></tbody>";
   const lbBody = $("lb").querySelector("tbody");
-  const lbRows = LB.map((r) => { const tr = el("tr", null, `<td class="name"><b>${r[0]}</b><small>${r[1]}</small></td>` + [2, 3, 4, 5].map((c, k) => `<td><div class="cellbar ${COLS[k + 1][1]} ${r[c] === best[k] ? "best" : ""}"><div class="t"><i data-w="${r[c]}" style="width:0"></i></div><span>${r[c]}</span></div></td>`).join("")); tr._r = r; return tr; });
+  const lbRows = LB.map((r) => { const tr = el("tr", null, `<td class="name"><b>${r[0]}${cite(r[0])}</b><small>${r[1]}</small></td>` + [2, 3, 4, 5].map((c, k) => `<td><div class="cellbar ${COLS[k + 1][1]} ${r[c] === best[k] ? "best" : ""}"><div class="t"><i data-w="${r[c]}" style="width:0"></i></div><span>${r[c]}</span></div></td>`).join("")); tr._r = r; return tr; });
   function drawLB(animate) {
     const first = new Map(lbRows.map((tr) => [tr, tr.getBoundingClientRect().top]));
     lbRows.slice().sort((x, y) => y._r[sortCol] - x._r[sortCol]).forEach((tr) => lbBody.appendChild(tr));
